@@ -1,0 +1,25 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "edusion",
+  "compatibility_date": "2026-08-25",
+  "pages_build_output_dir": "./dist",
+  "compatibility_flags": ["nodejs_compat"],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "edusion-production",
+      "database_id": "00000000-0000-0000-0000-000000000001"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "UPLOADS",
+      "bucket_name": "edusion-uploads"
+    }
+  ],
+  "vars": {
+    "MISTRAL_MODEL": "mistral-small-latest",
+    "MISTRAL_OCR_MODEL": "mistral-ocr-latest",
+    "MAX_UPLOAD_BYTES": "10485760"
+  }
+}
