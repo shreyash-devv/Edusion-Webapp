@@ -228,3 +228,27 @@ export const IcUpload = (p: any) => (
     <path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" />
   </I>
 )
+export const IcSidebar = (p: any) => (
+  <I {...p}>
+    <rect x="3" y="3" width="18" height="18" rx="2" />
+    <path d="M9 3v18" />
+  </I>
+)
+export const IcFolder = (p: any) => (
+  <I {...p}>
+    <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+  </I>
+)
+export const IcPin = (p: any) => (
+  <I {...p}>
+    <path d="M16 12l2 2v2l-5-1l-3 7l-1-1l3-7l-1-5l2-2" />
+    <circle cx="15" cy="9" r="2" />
+  </I>
+)
+export const IcTrash = (p: any) => (
+  <I {...p}>
+    <polyline points="3 6 5 6 21 6" />
+    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+  </I>
+)
+

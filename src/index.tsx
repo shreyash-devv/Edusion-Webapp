@@ -46,8 +46,8 @@ app.get('/api/health', (c) => c.json({ ok: true, service: 'edusion' }))
 
 app.get('/', (c) =>
   (c as any).render(<Landing />, {
-    css: ['/static/site.css'],
-    js: ['/static/site.js']
+    css: ['/static/site.css?v=20260908'],
+    js: ['/static/site.js?v=20260908']
   } as any)
 )
 
@@ -55,8 +55,8 @@ app.get('/app', (c) =>
   (c as any).render(<Workspace />, {
     title: 'Workspace — Edusion',
     description: 'Add sources, create a knowledge brief, then flashcards, quiz, report, mind map and grounded chat.',
-    css: ['/static/site.css', '/static/app.css'],
-    js: ['/static/app.js']
+    css: ['/static/site.css?v=20260908', '/static/app.css?v=20260908'],
+    js: ['/static/app.js?v=20260908']
   } as any)
 )
 

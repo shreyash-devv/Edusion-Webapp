@@ -1982,6 +1982,103 @@
   }
 }
 
+/* ═══════════════════════════════════  ABOUT  */
+.about {
+  border-top: 1px solid var(--hair);
+  background: linear-gradient(145deg, var(--canvas-2), #fff 62%, var(--accent-soft));
+}
+.about__grid {
+  display: grid;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  gap: clamp(36px, 7vw, 92px);
+  align-items: start;
+}
+.about__intro {
+  position: sticky;
+  top: 112px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+}
+.about__intro .display {
+  max-width: 12ch;
+}
+.about__intro > p:not(.lead) {
+  max-width: 58ch;
+  color: var(--ink-2);
+  font-size: .9375rem;
+  line-height: 1.7;
+}
+.about__details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.about-card {
+  min-height: 220px;
+  padding: clamp(22px, 3vw, 30px);
+  border: 1px solid var(--hair);
+  border-radius: var(--r-lg);
+  background: rgba(255,255,255,.78);
+  box-shadow: var(--lift-2);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.about-card--wide {
+  grid-column: 1 / -1;
+  min-height: 0;
+}
+.about-card__label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: var(--fs-xs) !important;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: var(--accent-deep) !important;
+}
+.about-card h3 {
+  font-size: 1.15rem;
+  font-weight: 500;
+  letter-spacing: -.025em;
+}
+.about-card > p:not(.about-card__label) {
+  color: var(--ink-2);
+  line-height: 1.65;
+  font-size: var(--fs-sm);
+}
+.team-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  margin-top: 3px;
+}
+.team-list div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding-top: 13px;
+  border-top: 1px solid var(--hair);
+}
+.team-list strong {
+  font-size: .9375rem;
+  font-weight: 500;
+}
+.team-list span {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--ink-4);
+  letter-spacing: .05em;
+}
+@media (max-width: 900px) {
+  .about__grid { grid-template-columns: 1fr; }
+  .about__intro { position: static; }
+}
+@media (max-width: 580px) {
+  .about__details { grid-template-columns: 1fr; }
+  .about-card--wide { grid-column: auto; }
+}
+
 /* ═══════════════════════════════════  CTA BAND  */
 .cta-band {
   position: relative;

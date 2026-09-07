@@ -1,6 +1,6 @@
 import { Hono } from 'hono'
 import type { Bindings, AssetType } from '../types/models'
-import { addChat, createSession, deleteSource, getAsset, getBrief, getChat, getSession, getSourceContent, insertSource, publicSource, saveAsset, saveBrief, updateSource } from '../db/repository'
+import { addChat, createSession, deleteSession, deleteSource, getAsset, getBrief, getChat, getSession, getSourceContent, insertSource, listSessions, publicSource, saveAsset, saveBrief, updateSource } from '../db/repository'
 import { chatInput, idParam, sessionInput, textSourceInput, youtubeSourceInput } from '../validation/schemas'
 import { ValidationError } from '../lib/errors'
 import { MistralOcrProvider } from '../providers/mistral-ocr'
@@ -12,8 +12,22 @@ export const api = new Hono<{ Bindings: Bindings }>()
 const parse = <T>(schema: { safeParse(v:unknown): {success:true;data:T}|{success:false;error:{flatten():unknown}} }, value: unknown): T => { const result=schema.safeParse(value); if(!result.success) throw new ValidationError('The request is invalid.',result.error.flatten()); return result.data }
 const ai = (env:Bindings) => new MistralAIService(env.MISTRAL_API_KEY,env.MISTRAL_MODEL)
 
+api.get('/sessions', async (c) => c.json({ sessions: await listSessions(c.env.DB) }))
 api.post('/sessions', async (c) => { const input=parse(sessionInput,await c.req.json().catch(()=>({}))); return c.json(await createSession(c.env.DB,input.title),201) })
 api.get('/sessions/:id', async (c) => c.json(await getSession(c.env.DB,parse(idParam,c.req.param('id')))))
+api.patch('/sessions/:id', async (c) => {
+  const sessionId = parse(idParam, c.req.param('id'))
+  const body = await c.req.json().catch(() => ({})) as { title?: string }
+  if (typeof body.title === 'string' && body.title.trim()) {
+    await c.env.DB.prepare('UPDATE sessions SET title=?, updated_at=? WHERE id=?').bind(body.title.trim().slice(0, 160), new Date().toISOString(), sessionId).run()
+  }
+  return c.json({ success: true })
+})
+api.delete('/sessions/:id', async (c) => {
+  const sessionId = parse(idParam, c.req.param('id'))
+  await deleteSession(c.env.DB, sessionId)
+  return c.body(null, 204)
+})
 
 api.post('/sources/text', async (c) => {
   const input=parse(textSourceInput,await c.req.json()); const source=await insertSource(c.env.DB,{sessionId:input.sessionId,type:'text',name:input.name||'Pasted text'})

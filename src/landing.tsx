@@ -818,6 +818,39 @@ const Cases = () => (
   </section>
 )
 
+/* ═════════════════════════════════════════════════════ about */
+const About = () => (
+  <section class="section about" id="about" aria-labelledby="about-h">
+    <div class="shell about__grid">
+      <div class="about__intro" data-reveal>
+        <span class="kicker"><i class="rule"></i>About Edusion</span>
+        <h2 id="about-h" class="display">Making Study Material <span class="thin">Easier to Learn</span></h2>
+        <p class="lead">Edusion is an AI-powered study assistant built to help university students turn scattered learning materials into organized, easy-to-revise study resources.</p>
+        <p>Students can provide PDFs, notes, research papers, presentations, or YouTube lectures. Edusion processes the content and generates summaries, key points, flashcards, quizzes, and exam-oriented notes.</p>
+      </div>
+      <div class="about__details">
+        <article class="about-card" data-reveal="scale">
+          <p class="about-card__label">Our Goal</p>
+          <h3>More time for understanding.</h3>
+          <p>Our goal is to reduce the time students spend organizing and revising study material, allowing them to focus more on understanding and learning.</p>
+        </article>
+        <article class="about-card" data-reveal="scale" style="--rd:80ms">
+          <p class="about-card__label">Project Team</p>
+          <div class="team-list">
+            <div><strong>Emad Khan</strong><span>Roll No. 202403040</span></div>
+            <div><strong>Shreyas Kharat</strong><span>Roll No. 202403041</span></div>
+          </div>
+        </article>
+        <article class="about-card about-card--wide" data-reveal="scale" style="--rd:140ms">
+          <p class="about-card__label">Technology &amp; Approach</p>
+          <h3>A unified study workflow.</h3>
+          <p>Edusion combines modern web technologies, document processing, speech-to-text capabilities, and AI models. It is designed as a complete web application, with AI serving as one component of the overall system rather than the entire application.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+)
+
 /* ═════════════════════════════════════════════════════ page */
 export const Landing = () => (
   <>
@@ -830,6 +863,7 @@ export const Landing = () => (
       <Bento />
       <SourcesStrip />
       <Cases />
+      <About />
       <CtaBand />
     </main>
     <Footer />

@@ -18,7 +18,7 @@
     }
   ],
   "vars": {
-    "MISTRAL_MODEL": "mistral-small-latest",
+    "MISTRAL_MODEL": "open-mistral-nemo",
     "MISTRAL_OCR_MODEL": "mistral-ocr-latest",
     "MAX_UPLOAD_BYTES": "10485760"
   }

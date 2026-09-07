@@ -24,6 +24,9 @@ export const Nav = () => (
         <a class="nav__link" href="#cases" data-nav="cases">
           Use cases
         </a>
+        <a class="nav__link" href="#about" data-nav="about">
+          About
+        </a>
       </div>
       <div class="nav__cta">
         <a class="nav__ghost" href="#how" data-scrollto="how">
@@ -112,6 +115,9 @@ export const Footer = () => (
             </li>
             <li>
               <a href="#cases">Use cases</a>
+            </li>
+            <li>
+              <a href="#about">About Edusion</a>
             </li>
             <li>
               <a href="/app">Open workspace</a>

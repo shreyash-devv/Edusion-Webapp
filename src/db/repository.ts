@@ -17,6 +17,20 @@ export async function createSession(db: D1Database, title = 'Untitled session') 
   return session
 }
 
+export async function listSessions(db: D1Database, limit = 50): Promise<SessionRecord[]> {
+  const result = await db.prepare('SELECT id, title, status, created_at, updated_at FROM sessions ORDER BY updated_at DESC LIMIT ?').bind(limit).all<SessionRecord>()
+  return result.results
+}
+
+export async function deleteSession(db: D1Database, sessionId: string) {
+  await getSessionBase(db, sessionId)
+  await run(db.prepare('DELETE FROM chat_messages WHERE session_id=?').bind(sessionId))
+  await run(db.prepare('DELETE FROM generated_assets WHERE session_id=?').bind(sessionId))
+  await run(db.prepare('DELETE FROM briefs WHERE session_id=?').bind(sessionId))
+  await run(db.prepare('DELETE FROM sources WHERE session_id=?').bind(sessionId))
+  await run(db.prepare('DELETE FROM sessions WHERE id=?').bind(sessionId))
+}
+
 export async function getSession(db: D1Database, sessionId: string) {
   const session = await one<SessionRecord>(db.prepare('SELECT * FROM sessions WHERE id=?').bind(sessionId))
   if (!session) throw new AppError('NOT_FOUND', 'Session not found.', 404)
@@ -41,9 +55,14 @@ export const publicSource = (source: SourceRecord) => ({
 })
 
 export async function insertSource(db: D1Database, input: { sessionId: string; type: SourceType; name: string; originalReference?: string; objectKey?: string }) {
-  await getSessionBase(db, input.sessionId)
+  const base = await getSessionBase(db, input.sessionId)
   const source: SourceRecord = { id: id(), session_id: input.sessionId, type: input.type, name: input.name.slice(0, 240), original_reference: input.originalReference ?? null, object_key: input.objectKey ?? null, extraction_status: 'pending', extracted_content: null, metadata: '{}', error_message: null, created_at: now(), updated_at: now() }
   await run(db.prepare(`INSERT INTO sources (id,session_id,type,name,original_reference,object_key,extraction_status,extracted_content,metadata,error_message,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`).bind(source.id,source.session_id,source.type,source.name,source.original_reference,source.object_key,source.extraction_status,null,'{}',null,source.created_at,source.updated_at))
+  if (base.title === 'Untitled session') {
+    await run(db.prepare('UPDATE sessions SET title=?, updated_at=? WHERE id=?').bind(input.name.slice(0, 160), now(), input.sessionId))
+  } else {
+    await run(db.prepare('UPDATE sessions SET updated_at=? WHERE id=?').bind(now(), input.sessionId))
+  }
   return source
 }
 
@@ -70,6 +89,7 @@ export async function getSourceContent(db: D1Database, sessionId: string) {
 export async function saveBrief(db: D1Database, sessionId: string, brief: BriefContent) {
   const timestamp = now(); const briefId = id(); const text = brief.sections.map((s) => `${s.title}\n${s.items.map((i) => `${i.lead ? i.lead + ' ' : ''}${i.body}`).join('\n')}`).join('\n\n')
   await run(db.prepare(`INSERT INTO briefs (id,session_id,content,structured_content,created_at,updated_at) VALUES (?,?,?,?,?,?) ON CONFLICT(session_id) DO UPDATE SET content=excluded.content,structured_content=excluded.structured_content,updated_at=excluded.updated_at`).bind(briefId,sessionId,text,JSON.stringify(brief),timestamp,timestamp))
+  await run(db.prepare('DELETE FROM generated_assets WHERE session_id=?').bind(sessionId))
   await run(db.prepare("UPDATE sessions SET title=?,status='completed',updated_at=? WHERE id=?").bind(brief.subject.slice(0,160),timestamp,sessionId))
 }
 
@@ -87,7 +107,20 @@ export async function saveAsset(db: D1Database, sessionId: string, type: AssetTy
   const timestamp=now(); await run(db.prepare(`INSERT INTO generated_assets (id,session_id,type,content,created_at,updated_at) VALUES (?,?,?,?,?,?) ON CONFLICT(session_id,type) DO UPDATE SET content=excluded.content,updated_at=excluded.updated_at`).bind(id(),sessionId,type,JSON.stringify(content),timestamp,timestamp))
 }
 export async function addChat(db:D1Database, sessionId:string, role:'user'|'assistant', content:string) {
-  const row={id:id(),role,content,created_at:now()}; await run(db.prepare('INSERT INTO chat_messages (id,session_id,role,content,created_at) VALUES (?,?,?,?,?)').bind(row.id,sessionId,role,content,row.created_at)); return row
+  const timestamp=now(); const row={id:id(),role,content,created_at:timestamp};
+  await run(db.prepare('INSERT INTO chat_messages (id,session_id,role,content,created_at) VALUES (?,?,?,?,?)').bind(row.id,sessionId,role,content,row.created_at));
+  if (role === 'user') {
+    const s = await one<SessionRecord>(db.prepare('SELECT title FROM sessions WHERE id=?').bind(sessionId))
+    if (s && s.title === 'Untitled session') {
+      const clean = content.trim().replace(/[\r\n]+/g, ' ').slice(0, 60)
+      await run(db.prepare("UPDATE sessions SET title=?, updated_at=? WHERE id=?").bind(clean || 'Untitled session', timestamp, sessionId))
+    } else {
+      await run(db.prepare("UPDATE sessions SET updated_at=? WHERE id=?").bind(timestamp, sessionId))
+    }
+  } else {
+    await run(db.prepare("UPDATE sessions SET updated_at=? WHERE id=?").bind(timestamp, sessionId))
+  }
+  return row
 }
 export async function getChat(db:D1Database, sessionId:string, limit=20) {
   return (await db.prepare('SELECT role,content,created_at FROM chat_messages WHERE session_id=? ORDER BY created_at DESC LIMIT ?').bind(sessionId,limit).all<{role:string;content:string;created_at:string}>()).results.reverse()

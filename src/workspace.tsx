@@ -1,17 +1,49 @@
-import { Mark, IcArrowLeft, IcArrow, IcSend, IcPlus, IcUpload, IcLink } from './brand'
+import { Mark, IcArrowLeft, IcArrow, IcSend, IcPlus, IcUpload, IcLink, IcSidebar, IcFolder, IcPin, IcTrash } from './brand'
 
 const TABS = [['brief','Brief'],['flash','Flashcards'],['quiz','Quiz'],['report','Report'],['map','Mind Map'],['chat','Chat']] as const
 
 export const Workspace = () => (
   <div class="ws" id="main">
     <header class="ws-top">
+      <button class="ws-sidebar-toggle" id="ws-sidebar-toggle" type="button" aria-label="Toggle chat history" title="Toggle chat history">
+        <IcSidebar width="17" height="17" />
+      </button>
       <a class="ws-top__brand" href="/" aria-label="Edusion home"><Mark size={22} draw title="Edusion" /><span class="wordmark" aria-hidden="true">Edusion</span></a>
       <i class="ws-top__divider" aria-hidden="true"></i>
       <div class="ws-top__session"><strong id="ws-title">Untitled session</strong><span id="ws-sub">Loading workspace…</span></div>
-      <div class="ws-top__right"><a class="ws-back" href="/"><IcArrowLeft />Back to site</a></div>
+      <div class="ws-top__right">
+        <button class="ws-new" type="button" id="ws-new-note"><IcPlus width="13" height="13" />New note</button>
+        <a class="ws-back" href="/"><IcArrowLeft />Back to site</a>
+      </div>
     </header>
 
-    <div class="ws-body">
+    <div class="ws-body" id="ws-body">
+      {/* ChatGPT-style session & chat history sidebar */}
+      <aside class="ws-history thin-scroll" id="ws-history" aria-label="Chat and session history">
+        <div class="ws-history__top">
+          <button class="ws-history__new" type="button" id="ws-history-new-btn">
+            <IcPlus width="14" height="14" />
+            <span>New note</span>
+          </button>
+        </div>
+
+        <div class="ws-history__section" id="ws-pinned-section">
+          <div class="ws-history__heading">
+            <span>Pinned</span>
+          </div>
+          <div class="ws-history__list" id="ws-history-pinned"></div>
+        </div>
+
+        <div class="ws-history__section" id="ws-recents-section">
+          <div class="ws-history__heading">
+            <span>Recents</span>
+          </div>
+          <div class="ws-history__list" id="ws-history-recents"></div>
+        </div>
+      </aside>
+
+      <div class="ws-history-backdrop" id="ws-history-backdrop" aria-hidden="true"></div>
+
       <aside class="ws-rail thin-scroll" aria-label="Sources">
         <div class="ws-rail__title"><h2>Sources</h2><span class="ws-rail__count" id="ws-count">0</span></div>
         <div class="ws-sources" id="ws-sources"></div>
@@ -52,7 +84,7 @@ export const Workspace = () => (
           <section class="ws-panel" data-panel-state="ready" id="panel-flash" role="tabpanel" aria-labelledby="tab-flash"><div class="fc-wrap" id="flash-host"><div class="ws-zero"><p>Open this tab to generate flashcards.</p></div></div></section>
           <section class="ws-panel" data-panel-state="ready" id="panel-quiz" role="tabpanel" aria-labelledby="tab-quiz"><div class="qz-wrap" id="quiz-host"><div class="ws-zero"><p>Open this tab to generate a quiz.</p></div></div></section>
           <section class="ws-panel" data-panel-state="ready" id="panel-report" role="tabpanel" aria-labelledby="tab-report"><div class="rp-wrap" id="report-host"><div class="ws-zero"><p>Open this tab to generate a report.</p></div></div></section>
-          <section class="ws-panel" data-panel-state="ready" id="panel-map" role="tabpanel" aria-labelledby="tab-map"><div class="mm-wrap" id="map-host"><div class="ws-zero"><p>Open this tab to generate a mind map.</p></div></div></section>
+          <section class="ws-panel ws-panel--map" data-panel-state="ready" id="panel-map" role="tabpanel" aria-labelledby="tab-map"><div class="mm-wrap" id="map-host"><div class="ws-zero"><p>Open this tab to generate a mind map.</p></div></div></section>
           <section class="ws-panel" data-panel-state="ready" id="panel-chat" role="tabpanel" aria-labelledby="tab-chat">
             <div class="ch-wrap"><div class="ch-log" id="ch-log"></div><div class="ch-sug" id="ch-sug"><button type="button" data-q="What are the core takeaways?">Core takeaways</button><button type="button" data-q="Explain the most important process.">Key process</button><button type="button" data-q="What remains uncertain in the sources?">Uncertainties</button></div><form class="ch-form" id="ch-form"><input type="text" id="ch-input" placeholder="Ask about the sources…" aria-label="Ask about the sources" autocomplete="off"/><button class="icon-btn" type="submit" aria-label="Send message"><IcSend/></button></form></div>
           </section>
