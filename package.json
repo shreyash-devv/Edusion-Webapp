@@ -5,6 +5,7 @@
     "dev": "vite",
     "build": "vite build",
     "typecheck": "tsc --noEmit",
+    "vendor:ocr": "node scripts/vendor-ocr.mjs",
     "test": "vitest run",
     "preview": "wrangler pages dev dist --d1=edusion-production --r2=edusion-uploads --local --ip 0.0.0.0 --port 3000",
     "deploy": "npm run build && wrangler pages deploy dist --project-name edusion",
@@ -15,12 +16,15 @@
   "dependencies": {
     "fflate": "^0.8.3",
     "hono": "^4.13.5",
+    "unpdf": "^1.8.1",
     "zod": "^4.5.4"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20260831.1",
     "@hono/vite-build": "^1.11.1",
     "@hono/vite-dev-server": "^0.26.1",
+    "pdfjs-dist": "^6.4.299",
+    "tesseract.js": "^7.0.0",
     "typescript": "^7.0.2",
     "vite": "^8.1.4",
     "vitest": "^4.1.11",

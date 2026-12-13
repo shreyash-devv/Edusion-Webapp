@@ -1,14 +1,14 @@
 /* ============================================================
-   EDUSION — content
+   EDUSION: content
    Every string is real. The subject is a credible session:
-   "CRISPR delivery vectors" — written as an expert cheatsheet.
+   "CRISPR delivery vectors", written as an expert cheatsheet.
    ============================================================ */
 
 export const SUBJECT = 'CRISPR delivery vectors'
 
 export const SOURCES = [
   { name: 'Doudna_2024_review.pdf', type: 'pdf', status: 'ready', meta: '68 pages' },
-  { name: 'Lecture 02 — AAV tropism', type: 'yt', status: 'ready', meta: '1:42:09' },
+  { name: 'Lecture 02: AAV tropism', type: 'yt', status: 'ready', meta: '1:42:09' },
   { name: 'LNP_formulation_notes.jpg', type: 'img', status: 'ready', meta: 'OCR · 2 pages' },
   { name: 'Trial readout Q3 (pasted)', type: 'txt', status: 'ready', meta: '4,120 words' }
 ] as const
@@ -19,7 +19,7 @@ export const BRIEF = {
   takeaways: [
     {
       lead: 'Delivery is the bottleneck, not the nuclease.',
-      body: 'Editing efficiency in vitro routinely exceeds 80%. In vivo outcomes collapse to single digits outside liver and eye — the limiting variable is cargo arriving intact in the right cell type, not Cas9 activity.'
+      body: 'Editing efficiency in vitro routinely exceeds 80%. In vivo outcomes collapse to single digits outside liver and eye. The limiting variable is cargo arriving intact in the right cell type, not Cas9 activity.'
     },
     {
       lead: 'Three vector families, three failure modes.',
@@ -41,7 +41,7 @@ export const BRIEF = {
     },
     {
       t: 'Protein corona',
-      d: 'The layer of serum proteins that adsorbs to a nanoparticle in circulation. ApoE adsorption routes LNPs to hepatocytes via LDL receptor — the reason liver is the default destination.'
+      d: 'The layer of serum proteins that adsorbs to a nanoparticle in circulation. ApoE adsorption routes LNPs to hepatocytes via LDL receptor, which is why liver is the default destination.'
     },
     {
       t: 'RNP delivery',
@@ -104,7 +104,7 @@ export const FLASHCARDS = [
   {
     q: 'Why is payload transience treated as a safety feature?',
     a: 'Off-target cutting accumulates with nuclease exposure time. RNP clears in roughly 72 hours and mRNA within days, while AAV-delivered Cas9 can express for months. Shorter exposure means a smaller cumulative off-target window.',
-    src: 'Lecture 02 — AAV tropism · 51:20'
+    src: 'Lecture 02: AAV tropism · 51:20'
   },
   {
     q: 'What excludes a patient from systemic AAV dosing?',
@@ -118,8 +118,8 @@ export const FLASHCARDS = [
   },
   {
     q: 'Define tropism in one sentence.',
-    a: 'The tissue preference of a vector — set by capsid surface residues in AAV, and by ionizable lipid chemistry plus the resulting protein corona in lipid nanoparticles.',
-    src: 'Lecture 02 — AAV tropism · 08:04'
+    a: 'The tissue preference of a vector, set by capsid surface residues in AAV, and by ionizable lipid chemistry plus the resulting protein corona in lipid nanoparticles.',
+    src: 'Lecture 02: AAV tropism · 08:04'
   },
   {
     q: 'What is the first decision in vector selection?',
@@ -133,7 +133,7 @@ export const FLASHCARDS = [
   },
   {
     q: 'What does the protein corona determine?',
-    a: 'Where the particle goes. Corona composition follows lipid chemistry, and destination follows corona — so lipid design is effectively targeting design.',
+    a: 'Where the particle goes. Corona composition follows lipid chemistry, and destination follows corona, so lipid design is effectively targeting design.',
     src: 'LNP_formulation_notes.jpg · p.1'
   },
   {
@@ -144,7 +144,7 @@ export const FLASHCARDS = [
   {
     q: 'What is the RNP editing window?',
     a: 'Peak activity between 4 and 24 hours after delivery, with the protein largely cleared by 72 hours.',
-    src: 'Lecture 02 — AAV tropism · 1:12:44'
+    src: 'Lecture 02: AAV tropism · 1:12:44'
   },
   {
     q: 'Summarise the field in one line.',
@@ -158,7 +158,7 @@ export const QUIZ = [
     q: 'A construct measures 5.1 kb. Which option is viable in a single AAV vector?',
     opts: [
       'Use a stronger promoter to compensate',
-      'None — it exceeds the ~4.7 kb packaging limit',
+      'None. It exceeds the ~4.7 kb packaging limit',
       'Increase the dose tenfold',
       'Switch to a different AAV serotype'
     ],
@@ -204,7 +204,7 @@ export const CHAT_SEED = [
   {
     who: 'ai',
     html:
-      'No — the sources are consistent on this. Lecture 02 puts untargeted biodistribution at <b>above 90% liver within 30 minutes</b>, and the formulation notes describe ApoE corona routing as the default pathway rather than an artefact.<br><br>The one qualification worth adding: the notes mention <b>selective organ targeting via ionizable lipid tuning</b> as an active direction, with lung and spleen results in animals. That is early, not a solved problem. I have not extrapolated beyond what the sources claim.',
+      'No, the sources are consistent on this. Lecture 02 puts untargeted biodistribution at <b>above 90% liver within 30 minutes</b>, and the formulation notes describe ApoE corona routing as the default pathway rather than an artefact.<br><br>The one qualification worth adding: the notes mention <b>selective organ targeting via ionizable lipid tuning</b> as an active direction, with lung and spleen results in animals. That is early, not a solved problem. I have not extrapolated beyond what the sources claim.',
     cites: ['Lecture 02 · 14:32', 'LNP_formulation_notes.jpg · p.2']
   }
 ]
@@ -217,12 +217,12 @@ export const CHAT_REPLIES: Record<string, { html: string; cites: string[] }> = {
   },
   aav: {
     html:
-      'AAV in these sources comes down to three constraints. <b>Capacity</b> — about 4.7 kb, which SpCas9 plus regulatory elements exceeds. <b>Immunity</b> — neutralizing antibody prevalence of roughly 30–60% for AAV2 in adults, excluding many patients from systemic dosing. <b>Redosing</b> — effectively impossible after the first administration.<br><br>The review is direct about the trade: AAV buys high transduction efficiency and pays for it in flexibility.',
+      'AAV in these sources comes down to three constraints. <b>Capacity</b>: about 4.7 kb, which SpCas9 plus regulatory elements exceeds. <b>Immunity</b>: neutralizing antibody prevalence of roughly 30–60% for AAV2 in adults, excluding many patients from systemic dosing. <b>Redosing</b>: effectively impossible after the first administration.<br><br>The review is direct about the trade: AAV buys high transduction efficiency and pays for it in flexibility.',
     cites: ['Doudna_2024_review.pdf · p.14', 'Doudna_2024_review.pdf · p.31']
   },
   lnp: {
     html:
-      'Lipid nanoparticles invert the AAV trade-off. They are <b>redosable</b>, manufacturing is comparatively straightforward, and cargo size is not a hard ceiling. The cost is targeting: without ligands, ApoE corona sends over 90% of an IV dose to hepatocytes within 30 minutes.<br><br>The formulation notes list ionizable lipid tuning for lung and spleen as active work — animal-stage, not clinical.',
+      'Lipid nanoparticles invert the AAV trade-off. They are <b>redosable</b>, manufacturing is comparatively straightforward, and cargo size is not a hard ceiling. The cost is targeting: without ligands, ApoE corona sends over 90% of an IV dose to hepatocytes within 30 minutes.<br><br>The formulation notes list ionizable lipid tuning for lung and spleen as active work, still animal-stage and not clinical.',
     cites: ['LNP_formulation_notes.jpg · p.2', 'Lecture 02 · 14:32']
   },
   rnp: {
@@ -263,4 +263,64 @@ export const MINDMAP = {
     ['rnp', 'rnp1'],
     ['rnp', 'rnp2']
   ]
+}
+
+/* ============================================================
+   Translated versions of the two blocks the landing page shows.
+   Both take the request's translator (useT()) and return the same
+   shape as the constants above, with the text pulled from land.*.
+   ============================================================ */
+type Tr = (key: any, vars?: Record<string, string | number>) => string
+
+export const brief = (tr: Tr) => ({
+  subject: tr('land.cmp_title'),
+  sub: tr('land.c_brief_sub'),
+  takeaways: [
+    { lead: tr('land.c_t1_lead'), body: tr('land.c_t1_body') },
+    { lead: tr('land.c_t2_lead'), body: tr('land.c_t2_body') },
+    { lead: tr('land.c_t3_lead'), body: tr('land.c_t3_body') }
+  ],
+  concepts: [
+    { t: tr('land.c_c1_t'), d: tr('land.c_c1_d') },
+    { t: tr('land.c_c2_t'), d: tr('land.c_c2_d') },
+    { t: tr('land.c_c3_t'), d: tr('land.c_c3_d') },
+    { t: tr('land.c_c4_t'), d: tr('land.c_c4_d') }
+  ],
+  facts: [tr('land.c_f1'), tr('land.c_f2'), tr('land.c_f3')],
+  process: [tr('land.c_p1'), tr('land.c_p2'), tr('land.c_p3'), tr('land.c_p4')],
+  cheat: [tr('land.c_cheat1'), tr('land.c_cheat2'), tr('land.c_cheat3'), tr('land.c_cheat4'), tr('land.c_cheat5')]
+})
+
+/* The map is drawn in a 660×380 viewBox. A box is as wide as its English
+   original unless the translated label needs more room; Devanagari runs
+   wider per character, and nothing is allowed past the right edge. */
+const nodeWidth = (label: string, base: number, x: number) => {
+  const deva = /[ऀ-ॿ]/.test(label)
+  const estimate = Math.round(label.length * (deva ? 5.6 : 4.8) + 21)
+  return Math.max(base, Math.min(estimate, 650 - x))
+}
+
+const MM_GEO = [
+  { id: 'aav', key: 'land.mm_aav', x: 300, y: 62, w: 74 },
+  { id: 'aav1', key: 'land.mm_aav1', x: 470, y: 26, w: 108 },
+  { id: 'aav2', key: 'land.mm_aav2', x: 470, y: 74, w: 152 },
+  { id: 'aav3', key: 'land.mm_aav3', x: 470, y: 122, w: 104 },
+  { id: 'lnp', key: 'land.mm_lnp', x: 300, y: 176, w: 136 },
+  { id: 'lnp1', key: 'land.mm_lnp1', x: 500, y: 176, w: 146 },
+  { id: 'lnp2', key: 'land.mm_lnp2', x: 500, y: 224, w: 86 },
+  { id: 'rnp', key: 'land.mm_rnp', x: 300, y: 282, w: 96 },
+  { id: 'rnp1', key: 'land.mm_rnp1', x: 470, y: 282, w: 108 },
+  { id: 'rnp2', key: 'land.mm_rnp2', x: 470, y: 330, w: 138 }
+] as const
+
+export const mindmap = (tr: Tr) => {
+  const rootLabel = tr('land.mm_root')
+  return {
+    root: { id: 'root', label: rootLabel, x: 26, y: 118, w: nodeWidth(rootLabel, 132, 26) },
+    nodes: MM_GEO.map((n) => {
+      const label = tr(n.key)
+      return { id: n.id, label, x: n.x, y: n.y, w: nodeWidth(label, n.w, n.x) }
+    }),
+    edges: MINDMAP.edges
+  }
 }

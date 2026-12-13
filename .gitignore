@@ -17,8 +17,12 @@ node_modules/
 
 # env
 .env
-.env.production
+.env.*
+!.env.example
 .dev.vars
+.dev.vars.*
+*.pem
+*.key
 
 # logs
 logs/

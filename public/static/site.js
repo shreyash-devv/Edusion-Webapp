@@ -1,9 +1,12 @@
 /* ============================================================
-   EDUSION — landing behaviour
+   EDUSION: landing behaviour
    One physics. Everything choreographed to meaning.
    ============================================================ */
 (function () {
   'use strict'
+
+  /* translated strings (site.* namespace); falls back to the key if i18n.js is missing */
+  var T = (window.EdusionI18n && window.EdusionI18n.t) || function (k) { return k }
 
   const RM = window.matchMedia('(prefers-reduced-motion: reduce)')
   const reduced = () => RM.matches
@@ -13,9 +16,8 @@
   /* ── 1. hero load choreography ─────────────────────────── */
   requestAnimationFrame(() => document.body.classList.add('is-loaded'))
 
-  /* ── 2. nav: stuck state + sliding indicator ────────────── */
+  /* ── 2. nav: stuck state + active section ─────────────── */
   const navWrap = $('#nav-wrap')
-  const indicator = $('#nav-indicator')
   const navLinks = $$('[data-nav]')
 
   let lastStuck = null
@@ -29,45 +31,29 @@
   onScroll()
   window.addEventListener('scroll', onScroll, { passive: true })
 
-  const moveIndicator = (el) => {
-    if (!indicator || !el) return
-    const parent = el.parentElement
-    const pr = parent.getBoundingClientRect()
-    const r = el.getBoundingClientRect()
-    indicator.style.width = r.width + 'px'
-    indicator.style.transform = `translate(${r.left - pr.left}px, -50%)`
-    indicator.style.opacity = '1'
-  }
-  const clearIndicator = () => {
-    if (!indicator) return
-    const active = navLinks.find((l) => l.getAttribute('aria-current') === 'true')
-    if (active) moveIndicator(active)
-    else indicator.style.opacity = '0'
-  }
+  /* active-section tracking; a link can also own extra sections (data-nav-also) */
+  const owner = {}
   navLinks.forEach((l) => {
-    l.addEventListener('mouseenter', () => moveIndicator(l))
-    l.addEventListener('focus', () => moveIndicator(l))
+    owner[l.dataset.nav] = l.dataset.nav
+    ;(l.dataset.navAlso || '').split(/\s+/).filter(Boolean).forEach((id) => (owner[id] = l.dataset.nav))
   })
-  const navList = $('#nav-links')
-  navList && navList.addEventListener('mouseleave', clearIndicator)
-
-  /* active-section tracking */
-  const sectionIds = navLinks.map((l) => l.dataset.nav)
-  const sections = sectionIds.map((id) => document.getElementById(id)).filter(Boolean)
+  const sections = Object.keys(owner).map((id) => document.getElementById(id)).filter(Boolean)
   if (sections.length && 'IntersectionObserver' in window) {
     const secObs = new IntersectionObserver(
       (entries) => {
         entries.forEach((e) => {
           if (!e.isIntersecting) return
-          navLinks.forEach((l) => l.setAttribute('aria-current', String(l.dataset.nav === e.target.id)))
-          clearIndicator()
+          const key = owner[e.target.id]
+          navLinks.forEach((l) => {
+            if (l.dataset.nav === key) l.setAttribute('aria-current', 'true')
+            else l.removeAttribute('aria-current')
+          })
         })
       },
       { rootMargin: '-45% 0px -50% 0px' }
     )
     sections.forEach((s) => secObs.observe(s))
   }
-  window.addEventListener('resize', clearIndicator)
 
   /* ── 3. reveals ─────────────────────────────────────────── */
   if ('IntersectionObserver' in window) {
@@ -103,8 +89,7 @@
   /* ── 4. hero living cursor: types two lines, then stops ── */
   const typeTarget = $('#hero-type-text')
   if (typeTarget) {
-    const line =
-      'Editing efficiency in vitro exceeds 80%. In vivo it collapses outside liver and eye — cargo arrival is the limit.'
+    const line = T('site.hero_line')
     if (reduced()) {
       typeTarget.textContent = line
       const c = $('#hero-type .caret')
@@ -125,45 +110,67 @@
     }
   }
 
-  /* ── 5. compression: particle + replay ──────────────────── */
-  const arc = $('#cmp-arc')
+  /* ── 5. compression: auto-play on view, replay, "watch it" ─
+     The finished state is the CSS default. Only when motion is allowed do we
+     arm the stage (pieces hidden) and play it by adding .is-in. Replaying =
+     drop .is-in (snaps back, transitions are off while armed), reflow, re-add. */
+  const stage = $('#cmp-stage')
   const replay = $('#cmp-replay')
-  if (replay && arc) {
-    replay.addEventListener('click', () => {
-      const stage = $('#cmp-stage')
-      arc.classList.remove('replaying')
-      // force reflow so the animation restarts cleanly
-      void arc.offsetWidth
-      arc.classList.add('replaying')
-      if (stage) {
-        stage.classList.remove('is-in')
-        void stage.offsetWidth
-        stage.classList.add('is-in')
-      }
-    })
+  let autoObs = null
+
+  const playCompression = () => {
+    if (!stage) return
+    if (reduced()) {
+      stage.classList.remove('is-armed', 'is-in')
+      return
+    }
+    stage.classList.add('is-armed')
+    stage.classList.remove('is-in')
+    void stage.offsetWidth
+    stage.classList.add('is-in')
+  }
+  const stopAuto = () => {
+    if (autoObs) autoObs.disconnect()
+    autoObs = null
   }
 
-  /* "Watch it compress" → scroll to the stage and run it once */
+  if (stage && !reduced() && 'IntersectionObserver' in window) {
+    stage.classList.add('is-armed')
+    autoObs = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return
+        stopAuto()
+        playCompression()
+      },
+      { threshold: 0.3 }
+    )
+    autoObs.observe(stage)
+  }
+
+  replay &&
+    replay.addEventListener('click', () => {
+      stopAuto()
+      playCompression()
+    })
+
+  /* "Watch it compress" → bring the section in under the nav, then play from the start */
   const watch = $('[data-watch]')
-  if (watch) {
+  if (watch && stage) {
     watch.addEventListener('click', () => {
-      const stage = $('#cmp-stage')
-      const target = document.getElementById('compress')
-      if (target) target.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'center' })
-      setTimeout(
-        () => {
-          if (!stage) return
-          stage.classList.remove('is-in')
-          void stage.offsetWidth
-          stage.classList.add('is-in')
-          if (arc) {
-            arc.classList.remove('replaying')
-            void arc.offsetWidth
-            arc.classList.add('replaying')
-          }
-        },
-        reduced() ? 60 : 620
-      )
+      stopAuto()
+      const head = $('#compress .sec-head') || stage
+      const before = window.scrollY
+      head.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' })
+      let fired = false
+      const go = () => {
+        if (fired) return
+        fired = true
+        window.removeEventListener('scrollend', go)
+        playCompression()
+      }
+      if (reduced() || Math.abs(head.getBoundingClientRect().top) < 2) return go()
+      window.addEventListener('scrollend', go)
+      setTimeout(go, window.scrollY === before ? 900 : 1100)
     })
   }
 
@@ -177,7 +184,7 @@
       flash.setAttribute('aria-pressed', String(!flipped))
       if (!flipped) {
         const count = $('#bento-fc-count')
-        if (count && n < 12) count.textContent = ++n + ' / 12'
+        if (count && n < 12) count.textContent = T('site.fc_count', { n: ++n, total: 12 })
       }
     })
   }
@@ -196,10 +203,7 @@
         btn.dataset.state = i === right ? 'right' : 'wrong'
         if (i !== right) opts[right].dataset.state = 'right'
         if (fb) {
-          fb.textContent =
-            i === right
-              ? 'Correct. ApoE corona → hepatocyte LDL receptor. Over 90% of dose in 30 minutes.'
-              : 'Liver. ApoE adsorbs in circulation and routes the particle to hepatocytes.'
+          fb.textContent = T(i === right ? 'site.quiz_right' : 'site.quiz_wrong')
           fb.classList.add('on')
         }
       })
@@ -223,42 +227,6 @@
       node.addEventListener('mouseleave', off)
       node.addEventListener('blur', off)
     })
-  }
-
-  /* ── 9. elegant cursor (desktop, pointer-fine only) ─────── */
-  if (matchMedia('(hover:hover) and (pointer:fine)').matches && !reduced()) {
-    const dot = $('.cursor-dot')
-    const ring = $('.cursor-ring')
-    if (dot && ring) {
-      let tx = 0,
-        ty = 0,
-        rx = 0,
-        ry = 0,
-        raf = null
-      const loop = () => {
-        rx += (tx - rx) * 0.16
-        ry += (ty - ry) * 0.16
-        ring.style.transform = `translate(${rx}px, ${ry}px)`
-        raf = requestAnimationFrame(loop)
-      }
-      window.addEventListener(
-        'pointermove',
-        (e) => {
-          tx = e.clientX
-          ty = e.clientY
-          dot.style.transform = `translate(${tx}px, ${ty}px)`
-          if (!document.body.classList.contains('cursor-live')) document.body.classList.add('cursor-live')
-          if (!raf) loop()
-        },
-        { passive: true }
-      )
-      document.addEventListener('pointerover', (e) => {
-        const t = e.target
-        const hot = t && t.closest && t.closest('a, button, .flash, .map-node, [role="button"]')
-        document.body.classList.toggle('cursor-hot', !!hot)
-      })
-      document.addEventListener('pointerleave', () => document.body.classList.remove('cursor-live'))
-    }
   }
 
   /* ── 10. smooth anchor scroll with nav offset ───────────── */

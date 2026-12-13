@@ -18,8 +18,15 @@
     }
   ],
   "vars": {
+    "AI_PROVIDER": "auto",
+    "GEMINI_MODEL_HEAVY": "gemini-3.5-flash",
+    "GEMINI_MODEL_LIGHT": "gemini-3.5-flash-lite",
+    "GEMINI_THINKING": "low",
     "MISTRAL_MODEL": "open-mistral-nemo",
     "MISTRAL_OCR_MODEL": "mistral-ocr-latest",
-    "MAX_UPLOAD_BYTES": "10485760"
+    "MISTRAL_VISION_MODEL": "pixtral-12b-latest",
+    "MAX_UPLOAD_BYTES": "10485760",
+    "MISTRAL_OCR": "auto",
+    "PDF_OCR_MAX_PAGES": "30"
   }
 }

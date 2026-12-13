@@ -1,0 +1,863 @@
+/* Edusion study tools: the shared tool toolbar, and the calm lesson flow for Quiz and Flashcards.
+   One accent (the app's blue) for selection and progress; green / red only as answer signals.
+   Dark mode, phones and reduced motion are at the end. Colours meet WCAG AA on their backgrounds. */
+
+:root {
+  --st-ok: #15803d;
+  --st-bad: #c2362f;
+  --st-ok-hair: rgba(21, 128, 61, 0.45);
+  --st-bad-hair: rgba(194, 54, 47, 0.45);
+}
+
+/* ---------------------------------------------------------------- shared tool toolbar (above every tool's card) */
+.tool-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  min-height: 40px;
+  margin: 0;
+}
+.tool-bar__meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  min-width: 0;
+}
+.tool-bar__count {
+  font: 500 13px/18px var(--font-sans);
+  color: var(--ink-2);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.tool-bar__acts {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: auto;
+}
+.tool-bar :is(.regen-btn, .listen-btn) {
+  min-height: 34px;
+}
+.rp-wrap > .tool-bar {
+  margin-bottom: 14px;
+}
+.doc-layout {
+  row-gap: 14px;
+}
+/* the brief: the toolbar spans the document and its contents list, and stays first when they stack */
+.doc-layout > .tool-bar {
+  grid-column: 1 / -1;
+  order: -2;
+}
+.brief-doc__kick {
+  margin-bottom: 10px;
+}
+.fc-wrap,
+.qz-wrap,
+.mm-wrap {
+  gap: 14px;
+}
+
+/* sound effects on / off: a round icon button, the same height as Listen and Regenerate */
+.st-mute {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--hair-2);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: color var(--t-fast), border-color var(--t-fast), background var(--t-fast);
+}
+.st-mute:hover:not([aria-disabled='true']) {
+  color: var(--ink);
+  border-color: var(--hair-3);
+  background: #fff;
+}
+.st-mute[aria-pressed='false'] {
+  color: var(--ink-3);
+}
+.st-mute[aria-disabled='true'] {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* quiet XP / streak detail beside the counter */
+.st-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font: 400 13px/18px var(--font-sans);
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+.st-line:empty {
+  display: none;
+}
+.st-gain {
+  font: 500 13px/18px var(--font-sans);
+  color: var(--ink-3);
+  animation: stGain 1.6s var(--ease-out) both;
+}
+@keyframes stGain {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 4px, 0);
+  }
+  15%,
+  75% {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* one thin progress bar in the accent */
+.st-prog {
+  height: 4px;
+  border-radius: 99px;
+  background: var(--fill-segment);
+  overflow: hidden;
+}
+.st-prog i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width var(--dur-spring) var(--spring);
+}
+
+/* ---------------------------------------------------------------- quiz */
+.qz-card {
+  gap: 18px;
+}
+.qz-card h3.is-long {
+  font-size: clamp(16px, 1.6vw, 18px);
+}
+.st-retry {
+  font: 500 13px/18px var(--font-sans);
+  color: var(--accent-deep);
+}
+.qz-opt {
+  gap: 12px;
+  min-height: 52px;
+  padding: 12px 14px;
+  border: 1px solid var(--hair-2);
+  border-radius: 14px;
+  background: var(--paper);
+  color: var(--ink);
+  transition: border-color var(--t-fast) linear, opacity 0.25s linear, box-shadow var(--t-fast) linear;
+}
+.qz-opt:hover:not([aria-disabled='true']) {
+  border-color: var(--hair-3);
+  background: var(--paper);
+  transform: none;
+}
+.qz-opt i {
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--hair-2);
+  background: var(--paper);
+  color: var(--ink-3);
+  transition: background var(--t-fast) linear, border-color var(--t-fast) linear, color var(--t-fast) linear,
+    transform var(--dur-bouncy) var(--spring-bouncy);
+}
+.qz-opt__t {
+  min-width: 0;
+}
+.qz-opt[aria-checked='true']:not([data-state]) {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+  background: var(--paper);
+}
+.qz-opt[aria-checked='true']:not([data-state]) i {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+  transform: scale(1.06);
+}
+/* after Check: only the letter circle (✓ / ✗) and a 1px tint carry the result */
+.qz-opt[data-state],
+.qz-opt[data-state='right'],
+.qz-opt[data-state='wrong'] {
+  background: var(--paper);
+  color: var(--ink);
+  animation: none;
+}
+.qz-opt[data-state='right'] {
+  border-color: var(--st-ok-hair);
+}
+.qz-opt[data-state='wrong'] {
+  border-color: var(--st-bad-hair);
+}
+.qz-opt[data-state] i {
+  color: #fff;
+}
+.qz-opt[data-state='right'] i {
+  border-color: var(--st-ok);
+  background: var(--st-ok);
+}
+.qz-opt[data-state='wrong'] i {
+  border-color: var(--st-bad);
+  background: var(--st-bad);
+}
+.qz-opts[data-done] .qz-opt:not([data-state]) {
+  opacity: 0.5;
+}
+.qz-opt[aria-disabled='true'] {
+  cursor: default;
+}
+
+/* the footer inside the card: Check, then the result, the explanation and Continue */
+.qz-bar {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--hair);
+}
+.qz-bar__msg {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.qz-bar__msg:empty {
+  display: none;
+}
+.qz-bar[data-state='right'] .qz-bar__msg,
+.qz-bar[data-state='wrong'] .qz-bar__msg {
+  animation: stReveal var(--dur-spring) var(--spring) both;
+}
+@keyframes stReveal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+}
+.qz-bar__h {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font: 600 15px/21px var(--font-sans);
+}
+.qz-bar[data-state='right'] .qz-bar__h {
+  color: var(--st-ok);
+}
+.qz-bar[data-state='wrong'] .qz-bar__h {
+  color: var(--st-bad);
+}
+.qz-bar__ans {
+  font: 400 14px/20px var(--font-sans);
+  color: var(--ink);
+}
+.qz-bar__exp {
+  font: 400 14px/20px var(--font-sans);
+  color: var(--ink-2);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+.qz-bar__msg.is-open .qz-bar__exp {
+  display: block;
+  -webkit-line-clamp: unset;
+}
+.qz-bar__exp p + p {
+  margin-top: 4px;
+}
+.qz-bar__more {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 500 13px/18px var(--font-sans);
+  color: var(--accent-deep);
+  cursor: pointer;
+}
+.qz-bar__more:hover {
+  text-decoration: underline;
+}
+.qz-bar__meta {
+  font: 400 12.5px/17px var(--font-sans);
+  color: var(--ink-3);
+}
+.qz-bar__go {
+  flex: none;
+  margin-left: auto;
+  min-width: 112px;
+  justify-content: center;
+}
+.qz-bar__go:disabled {
+  opacity: 0.32;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* while a run is on screen the "Ask about the sources" bar steps aside */
+html.st-running #ws-ask {
+  display: none !important;
+}
+html.st-running .ws[data-layout='phone'][data-mview='learn'].has-ask .ws-main {
+  padding-bottom: 16px;
+}
+
+/* ---------------------------------------------------------------- flashcards: neutral card on both sides */
+.fc-stage {
+  position: relative;
+  height: clamp(240px, 36vh, 360px);
+  touch-action: pan-y;
+}
+.fc-face,
+.fc-face--back {
+  background: var(--paper);
+  border: 1px solid var(--hair-2);
+  color: var(--ink);
+}
+.fc-face__kick {
+  font: 600 11px/14px var(--font-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent-deep);
+}
+.fc-face p,
+.fc-face__a {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+.fc-face--back p,
+.fc-face__a {
+  font: 400 clamp(16px, 1.5vw, 19px) / 1.5 var(--font-sans);
+  color: var(--ink);
+}
+.fc-face__a :is(ul, ol) {
+  padding-left: 1.2em;
+}
+.fc-face__a li + li {
+  margin-top: 4px;
+}
+.fc-face--back .fc-face__foot,
+.fc-face__foot {
+  color: var(--ink-3);
+}
+/* swipe feedback: a soft edge tint and a small icon */
+.fc-glow {
+  position: absolute;
+  top: -12px;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: #fff;
+  opacity: 0;
+  pointer-events: none;
+}
+.fc-glow--got {
+  left: -10px;
+  background: var(--st-ok);
+}
+.fc-glow--again {
+  right: -10px;
+  background: var(--st-bad);
+}
+.fc-stage[data-swipe='got'] .fc-glow--got,
+.fc-stage[data-swipe='again'] .fc-glow--again {
+  opacity: var(--glow, 0);
+}
+.fc-stage[data-swipe='got'] .fc-face {
+  box-shadow: 0 0 0 2px rgba(21, 128, 61, calc(var(--glow, 0) * 0.7));
+}
+.fc-stage[data-swipe='again'] .fc-face {
+  box-shadow: 0 0 0 2px rgba(194, 54, 47, calc(var(--glow, 0) * 0.7));
+}
+
+/* self-rating after the reveal: three calm, equal buttons */
+.fc-rate {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.fc-rate[hidden] {
+  display: none;
+}
+.fc-rate.is-in {
+  animation: stReveal var(--dur-spring) var(--spring) both;
+}
+.fc-rate__l {
+  font: 500 13px/18px var(--font-sans);
+  color: var(--ink-3);
+}
+.fc-rate__btns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+  max-width: 560px;
+}
+.fc-rate__b {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 8px 12px;
+  border: 1px solid var(--hair-2);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  font: 500 14px/18px var(--font-sans);
+  cursor: pointer;
+  transition: border-color var(--t-fast) linear, transform var(--dur-bouncy) var(--spring-bouncy);
+}
+.fc-rate__b:hover {
+  border-color: var(--hair-3);
+}
+.fc-rate__ic {
+  flex: none;
+  color: var(--ink-3);
+  transition: color var(--t-fast) linear;
+}
+.fc-rate__b:hover .fc-rate__ic {
+  color: var(--accent);
+}
+.fc-rate__b:active {
+  transform: scale(0.97);
+}
+.fc-rate__swipe {
+  display: none;
+  font: 400 12.5px/16px var(--font-sans);
+  color: var(--ink-3);
+  text-align: center;
+}
+@media (hover: none) and (pointer: coarse) {
+  .fc-rate__swipe {
+    display: block;
+  }
+}
+
+/* ---------------------------------------------------------------- deck start screen and results: one neutral card */
+.st-deck,
+.st-res {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--hair);
+  border-radius: 22px;
+  background: var(--paper);
+  box-shadow: 0 1px 2px rgba(11, 13, 18, 0.04), 0 18px 40px -28px rgba(11, 13, 18, 0.2);
+}
+.st-deck {
+  align-items: center;
+  gap: 8px;
+  padding: clamp(28px, 4vw, 44px) 20px;
+  text-align: center;
+}
+.st-deck__h {
+  font: 600 clamp(20px, 2.4vw, 24px) / 1.25 var(--font-sans);
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+.st-deck__meta {
+  font: 400 14px/20px var(--font-sans);
+  color: var(--ink-3);
+}
+.st-deck .st-prog {
+  width: 100%;
+  max-width: 320px;
+  margin: 8px 0 2px;
+}
+.st-deck__acts,
+.st-res__acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.st-deck__acts {
+  justify-content: center;
+  margin-top: 12px;
+}
+.st-deck__n {
+  margin-left: 8px;
+  opacity: 0.7;
+  font-weight: 500;
+}
+
+.st-res {
+  gap: 22px;
+  padding: clamp(24px, 4vw, 40px);
+}
+.st-res__top {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+.st-res__title {
+  min-width: 0;
+}
+.st-res__h {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+  font: 600 clamp(24px, 3vw, 30px) / 1.15 var(--font-sans);
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.st-res__emo {
+  flex: none;
+}
+.st-res__h .serif-accent {
+  font-size: 1.1em;
+}
+.st-badge {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 2px 10px;
+  border: 1px solid var(--accent-hair);
+  border-radius: 999px;
+  color: var(--accent-deep);
+  font: 500 12.5px/18px var(--font-sans);
+}
+.st-ring {
+  position: relative;
+  flex: none;
+  width: 112px;
+  height: 112px;
+}
+.st-ring svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+.st-ring circle {
+  fill: none;
+  stroke-width: 8;
+}
+.st-ring__bg {
+  stroke: var(--fill-segment);
+}
+.st-ring__fg {
+  stroke: var(--accent);
+  stroke-linecap: round;
+  stroke-dashoffset: var(--off);
+  animation: stRing 1s var(--spring-smooth) 0.1s both;
+}
+@keyframes stRing {
+  from {
+    stroke-dashoffset: var(--c);
+  }
+}
+.st-ring__v {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  padding: 0 18px;
+}
+.st-ring__v b {
+  font: 600 24px/1 var(--font-sans);
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.st-ring__v small {
+  margin-top: 4px;
+  font: 400 10.5px/1.25 var(--font-sans);
+  color: var(--ink-3);
+}
+/* stats: a quiet row of value + label, split by hairlines */
+.st-res__stats {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 14px 0;
+  border-top: 1px solid var(--hair);
+  border-bottom: 1px solid var(--hair);
+}
+.st-stat {
+  flex: 1 1 0;
+  min-width: 90px;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 2px;
+  padding: 0 16px;
+}
+.st-stat:first-child {
+  padding-left: 0;
+}
+.st-stat + .st-stat {
+  border-left: 1px solid var(--hair);
+}
+.st-stat dd {
+  margin: 0;
+  font: 600 18px/1.2 var(--font-sans);
+  color: var(--ink);
+}
+.st-stat dt {
+  font: 400 12.5px/1.3 var(--font-sans);
+  color: var(--ink-3);
+}
+.st-res__streak {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 400 14px/20px var(--font-sans);
+  color: var(--ink-2);
+}
+.st-res__streak:empty,
+.st-res__more:empty {
+  display: none;
+}
+.st-review__h {
+  font: 600 15px/21px var(--font-sans);
+  color: var(--ink);
+}
+.st-review {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+}
+.st-review li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 0;
+  border-top: 1px solid var(--hair);
+}
+.st-review__q {
+  font: 500 15px/21px var(--font-sans);
+  color: var(--ink);
+}
+.st-review__you,
+.st-review__ok {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font: 400 14px/20px var(--font-sans);
+  color: var(--ink-2);
+}
+.st-review__you svg,
+.st-review__ok svg {
+  flex: none;
+  margin-top: 3px;
+}
+.st-review__you svg {
+  color: var(--st-bad);
+}
+.st-review__ok svg {
+  color: var(--st-ok);
+}
+.st-review__exp {
+  font: 400 13.5px/19px var(--font-sans);
+  color: var(--ink-3);
+}
+
+/* the celebration (80%+ only): a few confetti bits, gone in ~1.4s */
+.st-burst {
+  position: absolute;
+  left: 76px;
+  top: 76px;
+  width: 0;
+  height: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+.st-burst i {
+  position: absolute;
+  left: -3px;
+  top: -4px;
+  width: 6px;
+  height: 9px;
+  border-radius: 2px;
+  opacity: 0;
+  animation: stConfetti 1.2s cubic-bezier(0.15, 0.7, 0.3, 1) var(--d) both;
+}
+@keyframes stConfetti {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(0);
+  }
+  45% {
+    opacity: 1;
+    transform: translate3d(var(--x), var(--y), 0) rotate(calc(var(--r) * 0.5));
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(calc(var(--x) * 1.1), calc(var(--y) + 120px), 0) rotate(var(--r));
+  }
+}
+
+/* ---------------------------------------------------------------- phones */
+@media (max-width: 599px) {
+  .qz-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .qz-bar__go {
+    width: 100%;
+    min-height: 46px;
+  }
+  .fc-stage {
+    height: clamp(220px, 34vh, 320px);
+  }
+  .fc-rate__b {
+    flex-direction: column;
+    gap: 2px;
+    min-height: 58px;
+    padding: 8px 4px;
+    border-radius: 16px;
+    font-size: 13px;
+  }
+  .st-res__top {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+  }
+  .st-res__acts {
+    flex-direction: column;
+  }
+  .st-res__acts > * {
+    justify-content: center;
+  }
+  .st-burst {
+    left: 80px;
+  }
+  .st-stat {
+    padding: 0 10px;
+  }
+}
+
+/* ---------------------------------------------------------------- reduced motion: no confetti or springs;
+   the card flip becomes a cross-fade. a11y.js's Less motion / Fewer distractions set the same classes. */
+@media (prefers-reduced-motion: reduce) {
+  .st-burst {
+    display: none;
+  }
+  :is(.qz-bar__msg, .fc-rate.is-in, .st-ring__fg, .st-gain) {
+    animation: none !important;
+  }
+  :is(.st-prog i, .qz-opt i) {
+    transition: none !important;
+  }
+  .fc-card {
+    transform: none !important;
+    transition: none !important;
+  }
+  .fc-face {
+    transform: none !important;
+    transition: opacity 0.2s linear;
+  }
+  .fc-card[data-flipped='true'] .fc-face:not(.fc-face--back),
+  .fc-card:not([data-flipped='true']) .fc-face--back {
+    opacity: 0;
+  }
+}
+html:is(.a11y-motion, .a11y-focusmode) .st-burst {
+  display: none;
+}
+html:is(.a11y-motion, .a11y-focusmode) :is(.qz-bar__msg, .fc-rate.is-in, .st-ring__fg, .st-gain) {
+  animation: none !important;
+}
+html:is(.a11y-motion, .a11y-focusmode) :is(.st-prog i, .qz-opt i) {
+  transition: none !important;
+}
+html:is(.a11y-motion, .a11y-focusmode) .fc-card {
+  transform: none !important;
+  transition: none !important;
+}
+html:is(.a11y-motion, .a11y-focusmode) .fc-face {
+  transform: none !important;
+  transition: opacity 0.2s linear;
+}
+html:is(.a11y-motion, .a11y-focusmode) :is(.fc-card[data-flipped='true'] .fc-face:not(.fc-face--back), .fc-card:not([data-flipped='true']) .fc-face--back) {
+  opacity: 0;
+}
+
+/* ---------------------------------------------------------------- dark mode (the accessibility widget's dark theme) */
+html[data-a11y-contrast='dark'] {
+  --st-ok: #4fc685;
+  --st-bad: #ff8a80;
+  --st-ok-hair: rgba(79, 198, 133, 0.5);
+  --st-bad-hair: rgba(255, 138, 128, 0.5);
+}
+html[data-a11y-contrast='dark'] :is(.st-deck, .st-res, .fc-rate__b, .qz-opt, .qz-opt i, .fc-face, .fc-face--back) {
+  background: var(--paper);
+  color: var(--ink);
+}
+html[data-a11y-contrast='dark'] .st-mute {
+  background: rgba(255, 255, 255, 0.04);
+}
+html[data-a11y-contrast='dark'] .qz-opt[aria-checked='true']:not([data-state]) i {
+  background: var(--accent);
+  color: #0b0d12;
+}
+html[data-a11y-contrast='dark'] .qz-opts .qz-opt[data-state='right'] i {
+  background: var(--st-ok);
+  color: #0b0d12;
+}
+html[data-a11y-contrast='dark'] .qz-opts .qz-opt[data-state='wrong'] i {
+  background: var(--st-bad);
+  color: #0b0d12;
+}
+html[data-a11y-contrast='dark'] .qz-opts .qz-opt[data-state] {
+  color: var(--ink);
+}
+html[data-a11y-contrast='dark'] .fc-glow {
+  color: #0b0d12;
+}
+
+/* ---------------------------------------------------------------- confirm dialog (reuses the sheet styles) */
+.st-confirm {
+  width: min(440px, calc(100vw - 32px));
+  padding: 24px;
+}
+.st-confirm__h {
+  font: 600 18px/24px var(--font-sans);
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.st-confirm__b {
+  margin-top: 8px;
+  font: 400 15px/22px var(--font-sans);
+  color: var(--ink-2);
+}
+.st-confirm__note {
+  margin-top: 8px;
+  font: 400 13.5px/19px var(--font-sans);
+  color: var(--ink-3);
+}
+.st-confirm__acts {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 22px;
+}
+@media (max-width: 599px) {
+  .st-confirm {
+    width: auto;
+    padding: 22px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+  }
+  .st-confirm__acts {
+    flex-direction: column-reverse;
+  }
+  .st-confirm__acts > * {
+    justify-content: center;
+    min-height: 46px;
+  }
+}

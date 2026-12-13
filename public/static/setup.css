@@ -1,0 +1,796 @@
+/* ============================================================
+   EDUSION: brief setup (public/static/setup.js)
+   A centred glass dialog on desktop, a bottom sheet on phones. One blue accent,
+   hairline cards, the persona faces are the only colour. Tokens come from base.css,
+   so the a11y dark and high-contrast profiles restyle it without extra rules.
+   ============================================================ */
+
+.su-scrim {
+  z-index: 120;
+}
+.su {
+  position: fixed;
+  inset: 0;
+  z-index: 121;
+  display: flex;
+  flex-direction: column;
+  width: min(560px, calc(100vw - 32px));
+  height: fit-content;
+  max-height: calc(100svh - min(14svh, 120px) - 24px);
+  /* a fixed top edge: steps of different heights grow downward instead of re-centring (no jump) */
+  margin: min(14svh, 120px) auto auto;
+  padding: 10px 24px 22px;
+  border: 1px solid var(--hair);
+  border-radius: 26px;
+  background: rgba(255, 255, 255, 0.93);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-edge, 0 0 #0000), 0 40px 90px -30px rgba(11, 13, 18, 0.45), 0 8px 24px -12px rgba(11, 13, 18, 0.2);
+  color: var(--ink);
+}
+html.lite .su {
+  background: var(--paper);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.su[hidden] {
+  display: none;
+}
+.su__grab {
+  display: none;
+}
+
+/* ---- top row: back · title · close, then the progress dots */
+.su__top {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 40px;
+  align-items: center;
+  min-height: 48px;
+  margin: 0 -12px;
+}
+.su__kick {
+  margin: 0;
+  font: var(--ios-footnote);
+  font-weight: 500;
+  color: var(--ink-3);
+  text-align: center;
+}
+.su__icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: background var(--t-fast) linear, color var(--t-fast) linear;
+}
+.su__icon:hover {
+  background: var(--canvas-2);
+  color: var(--ink);
+}
+.su__icon:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.su__dots {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin: 2px 0 18px;
+}
+.su__dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--r-pill);
+  background: var(--hair-2);
+  transition: width var(--t-mid) var(--ease-out), background var(--t-fast) linear;
+}
+.su__dots i.is-done {
+  background: var(--accent-hair);
+}
+.su__dots i.is-on {
+  width: 20px;
+  background: var(--accent);
+}
+
+/* ---- body */
+.su__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0 -6px;
+  padding: 0 6px 4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.su-view--fwd {
+  animation: su-in-fwd 0.32s var(--ease-out) both;
+}
+.su-view--back {
+  animation: su-in-back 0.32s var(--ease-out) both;
+}
+@keyframes su-in-fwd {
+  from { opacity: 0; transform: translateX(14px); }
+}
+@keyframes su-in-back {
+  from { opacity: 0; transform: translateX(-14px); }
+}
+.su__h {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 30px;
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -0.005em;
+  text-align: center;
+  font-synthesis: none;
+  color: var(--ink);
+}
+.su__h:focus {
+  outline: none;
+}
+.su__h:is(:lang(hi), :lang(mr)) {
+  font-size: 23px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.su__sub {
+  max-width: 46ch;
+  text-wrap: balance;
+  margin: 6px auto 0;
+  font: var(--ios-subhead);
+  color: var(--ink-3);
+  text-align: center;
+}
+.su-group {
+  margin-top: 20px;
+}
+
+/* ---- cards (radio). Calm by default; the chosen one gets the accent hairline and a check */
+.su-card {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  border: 1px solid var(--hair-2);
+  border-radius: var(--r-card);
+  background: var(--paper);
+  color: var(--ink);
+  text-align: start;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color var(--t-fast) linear, box-shadow var(--t-mid) var(--ease-out), background var(--t-fast) linear, transform 0.16s var(--ease-out);
+}
+.su-card:hover {
+  border-color: var(--hair-3);
+  box-shadow: var(--shadow-1);
+}
+.su-card:active {
+  transform: scale(0.985);
+}
+.su-card[aria-checked='true'] {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent), var(--shadow-1);
+  background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--paper);
+}
+.su-card:focus-visible {
+  outline: 2px solid transparent;
+  box-shadow: var(--ring-focus);
+}
+.su-card[aria-checked='true']:focus-visible {
+  box-shadow: inset 0 0 0 1px var(--accent), var(--ring-focus);
+}
+.su-card__ic {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--canvas-2);
+  color: var(--ink-2);
+  transition: background var(--t-fast) linear, color var(--t-fast) linear;
+}
+.su-card[aria-checked='true'] .su-card__ic {
+  background: var(--paper);
+  color: var(--accent-deep);
+}
+.su-card__txt {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.su-card__t {
+  font: 600 15px/20px var(--font-sans);
+  letter-spacing: -0.01em;
+}
+.su-card__d {
+  margin-top: 1px;
+  font: var(--ios-footnote);
+  color: var(--ink-3);
+}
+.su-card__tick {
+  position: absolute;
+  top: 50%;
+  inset-inline-end: 14px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin-top: -10px;
+  border-radius: 50%;
+  background: var(--accent-deep);
+  color: #fff;
+  opacity: 0;
+  transform: scale(0.6);
+  transition: opacity var(--t-fast) linear, transform var(--t-mid) var(--ease-out);
+}
+.su-card[aria-checked='true'] .su-card__tick {
+  opacity: 1;
+  transform: none;
+}
+
+/* goal: one row each */
+.su-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.su-card--row {
+  align-items: center;
+  gap: 12px;
+  padding: 11px 44px 11px 12px;
+}
+
+/* level: three tiles side by side */
+.su-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.su-card--tile {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 14px 14px 16px;
+}
+.su-card--tile .su-card__ic {
+  margin-bottom: 10px;
+}
+.su-card--tile .su-card__tick,
+.su-card--person .su-card__tick {
+  top: 12px;
+  inset-inline-end: 12px;
+  margin-top: 0;
+}
+
+/* guide: persona cards (the faces are the only decoration in the dialog) */
+.su-people {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.su-card--person {
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 16px 8px 14px;
+  text-align: center;
+}
+.su-card--person .su-face {
+  margin-bottom: 8px;
+  transition: transform var(--t-mid) var(--ease-out);
+}
+.su-card--person[aria-checked='true'] .su-face {
+  transform: translateY(-2px) scale(1.04);
+}
+.su-say {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 48px;
+  margin: 14px 0 0;
+  padding: 12px 14px;
+  border-radius: 16px 16px 16px 6px;
+  background: var(--canvas-2);
+  font: var(--ios-subhead);
+  color: var(--ink-2);
+}
+.su-say .su-face {
+  flex: none;
+  margin-top: -1px;
+}
+.su-say__t::after {
+  content: '';
+  display: inline-block;
+  width: 1px;
+  height: 1em;
+  margin-inline-start: 2px;
+  vertical-align: -0.12em;
+  background: var(--ink-3);
+  animation: su-caret 1s steps(1) infinite;
+}
+@keyframes su-caret {
+  50% { opacity: 0; }
+}
+
+/* style and depth */
+.su-label {
+  margin: 22px 0 0;
+  font: var(--ios-footnote);
+  font-weight: 600;
+  color: var(--ink-3);
+}
+.su-label + .su-group {
+  margin-top: 8px;
+}
+.su-chips,
+.su-sugs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.su-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 7px 15px;
+  border: 1px solid var(--hair-2);
+  border-radius: var(--r-pill);
+  background: var(--paper);
+  font: 500 14px/20px var(--font-sans);
+  color: var(--ink-2);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color var(--t-fast) linear, color var(--t-fast) linear, background var(--t-fast) linear;
+}
+.su-chip:hover {
+  border-color: var(--hair-3);
+  color: var(--ink);
+}
+.su-chip[aria-checked='true'] {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+  background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--paper);
+  color: var(--accent-deep);
+}
+.su-chip:focus-visible,
+.su-seg__opt:focus-visible,
+.su-pill:focus-visible,
+.su-note__link:focus-visible,
+.su-note__x:focus-visible,
+.su__skip:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.su-seg {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2px;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--canvas-3);
+}
+.su-seg__opt {
+  min-height: 38px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  font: 500 14px/20px var(--font-sans);
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: background var(--t-fast) linear, color var(--t-fast) linear, box-shadow var(--t-mid) var(--ease-out);
+}
+.su-seg__opt[aria-checked='true'] {
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--shadow-1), 0 0 0 1px var(--hair);
+}
+.su-read {
+  margin: 8px 0 0;
+  font: var(--ios-footnote);
+  color: var(--ink-3);
+  text-align: center;
+}
+
+/* exam date (exam prep only) */
+.su-exam {
+  margin-top: 12px;
+}
+.su-exam[hidden] {
+  display: none;
+}
+.su-chip .su-ic,
+.su-date .su-ic {
+  color: var(--ink-3);
+}
+.su-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 4px 6px 4px 14px;
+  border: 1px solid var(--hair-2);
+  border-radius: var(--r-pill);
+  background: var(--paper);
+  font: 500 14px/20px var(--font-sans);
+  color: var(--ink-2);
+}
+.su-date input {
+  min-height: 30px;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  color: var(--ink);
+  color-scheme: inherit;
+}
+.su-date input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.su-date__x {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-3);
+  cursor: pointer;
+}
+.su-date__x:hover {
+  background: var(--canvas-2);
+  color: var(--ink);
+}
+
+/* anything specific */
+.su-input {
+  width: 100%;
+  margin-top: 20px;
+}
+.su-sugs {
+  margin-top: 10px;
+}
+.su-chip--sug {
+  min-height: 34px;
+  padding: 5px 13px;
+  font-size: 13.5px;
+}
+.su-check {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--hair);
+  cursor: pointer;
+}
+.su-check input {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.su-check__box {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  border: 1.5px solid var(--hair-3);
+  border-radius: 6px;
+  background: var(--paper);
+  color: transparent;
+  transition: background var(--t-fast) linear, border-color var(--t-fast) linear;
+}
+.su-check input:checked + .su-check__box {
+  border-color: var(--accent-deep);
+  background: var(--accent-deep);
+  color: #fff;
+}
+.su-check input:focus-visible + .su-check__box {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.su-check__txt {
+  display: flex;
+  flex-direction: column;
+  font: 500 15px/20px var(--font-sans);
+  color: var(--ink);
+}
+.su-check__txt small {
+  margin-top: 2px;
+  font: var(--ios-footnote);
+  color: var(--ink-3);
+}
+
+/* ---- footer: a quiet skip on the left, the one primary action on the right */
+.su__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 22px;
+}
+.su__skip {
+  min-height: 40px;
+  padding: 8px 4px;
+  border: 0;
+  background: transparent;
+  font: 500 14px/20px var(--font-sans);
+  color: var(--ink-3);
+  cursor: pointer;
+  border-radius: 8px;
+}
+.su__skip:hover {
+  color: var(--ink);
+}
+.su__next {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 140px;
+  min-height: 44px;
+  padding: 10px 22px;
+  border: 1px solid transparent;
+  border-radius: var(--r-pill);
+  font: 600 15px/20px var(--font-sans);
+  letter-spacing: -0.01em;
+  cursor: pointer;
+}
+.su__next-l {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.su__next:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+/* ---- the "Brief style" pill above the Create brief buttons */
+.su-pill {
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  gap: 6px;
+  max-width: 100%;
+  min-height: 30px;
+  padding: 4px 12px;
+  border: 1px solid var(--hair);
+  border-radius: 15px;
+  background: var(--canvas-2);
+  font: 500 12.5px/18px var(--font-sans);
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: color var(--t-fast) linear, border-color var(--t-fast) linear;
+}
+.su-pill[hidden] {
+  display: none;
+}
+.su-pill:hover:not(:disabled) {
+  border-color: var(--hair-3);
+  color: var(--ink);
+}
+.su-pill:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.su-pill .su-ic {
+  flex: none;
+  color: var(--ink-3);
+}
+.su-pill__t {
+  min-width: 0;
+  text-align: center;
+  text-wrap: balance;
+}
+.ws[data-src='rail'] .su-pill {
+  display: none;
+}
+#su-pill-zero:not([hidden]) {
+  display: flex;
+  width: fit-content;
+  margin: 0 auto 10px;
+}
+
+/* ---- the progress card's line: "Writing it like a teacher, exam-focused" */
+.gen__persona {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0 0;
+  font: var(--ios-footnote);
+  color: var(--ink-3);
+}
+
+/* ---- the brief's note: "Written like a teacher, for exam prep. Change style" */
+.su-note {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0 18px;
+  padding: 8px 6px 8px 12px;
+  border: 1px solid var(--hair);
+  border-radius: 12px;
+  background: var(--canvas);
+  animation: su-note-in 0.4s var(--ease-out) both;
+}
+@keyframes su-note-in {
+  from { opacity: 0; transform: translateY(-4px); }
+}
+.su-note .su-face {
+  flex: none;
+}
+.su-note__t {
+  flex: 1;
+  margin: 0;
+  font: var(--ios-footnote);
+  color: var(--ink-2);
+}
+.su-note__link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  color: var(--accent-deep);
+  cursor: pointer;
+  border-radius: 4px;
+}
+.su-note__link:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.su-note__x {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-3);
+  cursor: pointer;
+}
+.su-note__x:hover {
+  background: var(--canvas-2);
+  color: var(--ink);
+}
+
+/* ---- phones: a bottom sheet (motion.js reads --sheet), personas 2 x 2, levels as rows */
+@media (max-width: 599px) {
+  .su {
+    --sheet: 1;
+    inset: auto 0 0 0;
+    width: auto;
+    max-height: 92svh;
+    margin: 0;
+    padding: 0 16px calc(16px + env(safe-area-inset-bottom, 0px));
+    border-width: 1px 0 0;
+    border-radius: 22px 22px 0 0;
+    background: var(--paper);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .su.is-dragging {
+    transition: none;
+    user-select: none;
+  }
+  .su__grab {
+    display: block;
+  }
+  .su__top {
+    margin-top: -4px;
+  }
+  .su__dots {
+    margin-bottom: 14px;
+  }
+  .su__h {
+    font-size: 27px;
+  }
+  .su-group {
+    margin-top: 16px;
+  }
+  .su-tiles {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .su-card--tile {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    column-gap: 12px;
+    padding: 11px 44px 11px 12px;
+  }
+  .su-card--tile .su-card__ic {
+    margin: 0;
+  }
+  .su-card--tile .su-card__t {
+    flex: 1;
+  }
+  .su-card--tile .su-card__d {
+    flex-basis: 100%;
+    margin-top: -14px;
+    padding-inline-start: 48px;
+  }
+  .su-card--tile .su-card__tick {
+    top: 50%;
+    inset-inline-end: 14px;
+    margin-top: -10px;
+  }
+  .su-people {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .su-card--person {
+    padding: 14px 8px 12px;
+  }
+  .su__foot {
+    margin-top: 16px;
+  }
+  .su-date__x,
+  .su-note__x {
+    width: 40px;
+    height: 40px;
+  }
+  .su-pill {
+    min-height: 36px;
+  }
+  .su__next {
+    flex: 1;
+    max-width: 260px;
+    min-height: 48px;
+  }
+}
+
+/* ---- reduced motion (system setting or the a11y panel): no typing, no slides, no caret blink */
+@media (prefers-reduced-motion: reduce) {
+  .su-view--fwd,
+  .su-view--back,
+  .su-note {
+    animation: none;
+  }
+  .su-say__t::after {
+    display: none;
+  }
+}
+html:is(.a11y-motion, .a11y-focusmode) :is(.su-view--fwd, .su-view--back, .su-note) {
+  animation: none;
+}
+html:is(.a11y-motion, .a11y-focusmode) .su-say__t::after {
+  display: none;
+}
+html.a11y-focusmode .su-say .su-face {
+  display: none;
+}
+
+/* ---- a11y contrast profiles */
+html[data-a11y-contrast='dark'] .su {
+  background: var(--paper);
+}
+html[data-a11y-contrast='dark'] .su-scrim {
+  background: rgba(0, 0, 0, 0.6);
+}
+html[data-a11y-contrast='dark'] .su-card__tick,
+html[data-a11y-contrast='dark'] .su-check input:checked + .su-check__box {
+  color: #0b0d12;
+}
+html[data-a11y-contrast='high'] .su {
+  background: #fff;
+  border-color: var(--ink);
+}
+html[data-a11y-contrast='high'] :is(.su-card, .su-chip, .su-date) {
+  border-color: var(--ink-2);
+}
